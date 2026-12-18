@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的**文档预览扩展名管理**插件。当前支持 Markdown 后缀（默认把 `.mdc` 当作 Markdown），配置结构按预览类型分组，后续可继续加 `html`、`code` 等预览类型。
 
-适配 DSH `>=0.2.1-rc.3 <0.3.0-0`（已在 `0.2.1-rc.5` 与当前桌面版 `0.2.1-rc.3` 上验证）。不修改 `app.asar`，通过 DSH profile 的 bundle + client plugin 机制加载。
+适配 DSH `^0.3.0-rc.4`（已在 `0.3.0-rc.4` 上验证；仍在使用 `0.2.x` 的 DSH 请固定旧 tag `dsh-v0.2.1-rc.5`）。不修改 `app.asar`，通过 DSH profile 的 bundle + client plugin 机制加载。
 
 ## 版本对应（tag）
 
@@ -10,15 +10,16 @@ DeepSeek Harness 的**文档预览扩展名管理**插件。当前支持 Markdow
 
 | DSH 版本 | 对应插件 tag | 验证情况 |
 |---|---|---|
-| `0.2.1-rc.5`（当前最新） | `dsh-v0.2.1-rc.5` | ✅ 2026-11-02 在独立 profile 中真实启动 Web 验证：Host 注入 + Client bundle 均正常 |
-| `0.2.1-rc.3`（当前桌面版） | `dsh-v0.2.1-rc.3` | ✅ 桌面版日常使用验证 |
+| `0.3.0-rc.4`（当前最新 / 当前桌面版） | `dsh-v0.3.0-rc.4` | ✅ 2026-12-18 在独立 profile 中真实启动 Web + 无头 Chrome 验证：Host 注入 `{"markdown":["mdc"]}`；Client 把 `mdc` 追加到已注册的 Markdown 预览定义 `["md","markdown"]`；无页面/React 错误 |
+| `0.2.1-rc.5`（0.2.x 兼容线） | `dsh-v0.2.1-rc.5` | ✅ 2026-11-02 在独立 profile 中真实启动 Web 验证：Host 注入 + Client bundle 均正常 |
+| `0.2.1-rc.3`（0.2.1 基线） | `dsh-v0.2.1-rc.3` | ✅ 当时桌面版日常使用验证 |
 
-`package.json` 的 `engines.dsh` 声明 `>=0.2.1-rc.3 <0.3.0-0`（`-0` 让 0.3 的预发布版本也算在边界外）：这个范围内的 DSH 版本不需要换 tag；DSH 进入 `0.3`（含 alpha/rc）时，本插件会先发布对应版本的 tag。
+`package.json` 的 `engines.dsh` 声明 `^0.3.0-rc.4`（即 `>=0.3.0-rc.4 <0.4.0-0`）：接受 0.3.0-rc.4 及其后的 0.3.x（含 0.3.0 正式版），拒绝 0.2.x 与 0.4.0（含预发布）。0.2.x 的 DSH 继续使用 `dsh-v0.2.1-rc.5`。
 
 按 DSH 版本安装（把 profile 名换成你的实际环境）：
 
 ```bash
-dsh plugin --profile desktop add "github:maxid/dsh-ext-master#dsh-v0.2.1-rc.5"
+dsh plugin --profile desktop add "github:maxid/dsh-ext-master#dsh-v0.3.0-rc.4"
 ```
 
 详细变更见 [CHANGELOG.md](CHANGELOG.md)。

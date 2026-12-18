@@ -1,6 +1,6 @@
 {
   "name": "dsh-ext-master",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Document preview extensions for DeepSeek Harness: configurable Markdown suffixes (.mdc by default) and more preview types over time.",
   "license": "MIT",
   "type": "module",
@@ -30,7 +30,7 @@
     "url": "git+https://github.com/maxid/dsh-ext-master.git"
   },
   "engines": {
-    "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+    "dsh": "^0.3.0-rc.4"
   },
   "dsh": {
     "bundle": {
