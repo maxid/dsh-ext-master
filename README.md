@@ -2,7 +2,7 @@
 
 DeepSeek Harness 的**文档预览扩展名管理**插件。当前支持 Markdown 后缀（默认把 `.mdc` 当作 Markdown），配置结构按预览类型分组，后续可继续加 `html`、`code` 等预览类型。
 
-适配 DSH `^0.3.0-rc.4`（已在 `0.3.0-rc.4` 上验证；仍在使用 `0.2.x` 的 DSH 请固定旧 tag `dsh-v0.2.1-rc.5`）。不修改 `app.asar`，通过 DSH profile 的 bundle + client plugin 机制加载。
+适配 DSH `^0.4.0-rc.1`（已在 `0.4.0-rc.1` 上验证；`0.3.x` 请固定旧 tag `dsh-v0.3.0-rc.4`，`0.2.x` 请固定 `dsh-v0.2.1-rc.5`）。不修改 `app.asar`，通过 DSH profile 的 bundle + client plugin 机制加载。
 
 ## 版本对应（tag）
 
@@ -10,16 +10,17 @@ DeepSeek Harness 的**文档预览扩展名管理**插件。当前支持 Markdow
 
 | DSH 版本 | 对应插件 tag | 验证情况 |
 |---|---|---|
-| `0.3.0-rc.4`（当前最新 / 当前桌面版） | `dsh-v0.3.0-rc.4` | ✅ 2026-12-18 在独立 profile 中真实启动 Web + 无头 Chrome 验证：Host 注入 `{"markdown":["mdc"]}`；Client 把 `mdc` 追加到已注册的 Markdown 预览定义 `["md","markdown"]`；无页面/React 错误 |
+| `0.4.0-rc.1`（当前最新 / 当前桌面版） | `dsh-v0.4.0-rc.1` | ✅ 2026-12-28 在隔离 profile 中真实启动 0.4.0-rc.1 Web + 无头 Chrome 验证：Host 注入 `{"markdown":["mdc"]}`；Client 把 `mdc` 追加到已注册的 Markdown 预览定义 `["md","markdown"]`；无页面错误 |
+| `0.3.0-rc.4`（0.3.x 兼容线） | `dsh-v0.3.0-rc.4` | ✅ 2026-12-18 在独立 profile 中真实启动 Web + 无头 Chrome 验证：Host 注入 `{"markdown":["mdc"]}`；Client 把 `mdc` 追加到已注册的 Markdown 预览定义 `["md","markdown"]`；无页面/React 错误 |
 | `0.2.1-rc.5`（0.2.x 兼容线） | `dsh-v0.2.1-rc.5` | ✅ 2026-11-02 在独立 profile 中真实启动 Web 验证：Host 注入 + Client bundle 均正常 |
 | `0.2.1-rc.3`（0.2.1 基线） | `dsh-v0.2.1-rc.3` | ✅ 当时桌面版日常使用验证 |
 
-`package.json` 的 `engines.dsh` 声明 `^0.3.0-rc.4`（即 `>=0.3.0-rc.4 <0.4.0-0`）：接受 0.3.0-rc.4 及其后的 0.3.x（含 0.3.0 正式版），拒绝 0.2.x 与 0.4.0（含预发布）。0.2.x 的 DSH 继续使用 `dsh-v0.2.1-rc.5`。
+`package.json` 的 `engines.dsh` 声明 `^0.4.0-rc.1`（即 `>=0.4.0-rc.1 <0.5.0-0`）：接受 0.4.0-rc.1 及其后的 0.4.x（含 0.4.0 正式版），拒绝 0.3.x、0.2.x 与 0.5.0。0.3.x 的 DSH 继续使用 `dsh-v0.3.0-rc.4`，0.2.x 继续使用 `dsh-v0.2.1-rc.5`。
 
 按 DSH 版本安装（把 profile 名换成你的实际环境）：
 
 ```bash
-dsh plugin --profile desktop add "github:maxid/dsh-ext-master#dsh-v0.3.0-rc.4"
+dsh plugin --profile desktop add "github:maxid/dsh-ext-master#dsh-v0.4.0-rc.1"
 ```
 
 详细变更见 [CHANGELOG.md](CHANGELOG.md)。
@@ -112,11 +113,20 @@ previews:
 lib/index.js        Host 插件：校验配置并通过 webserver/index-inject 注入页面
 lib/client.js       Client 插件：按预览类型把后缀追加到对应预览定义
 cordis.patch.yml    Bundle patch：插入 dsh-ext-master 行，默认 markdown: [mdc]
+tests/              Node 内置测试：Host 配置注入与 Client 预览扩展 patch
 ```
 
 ### 说明
 
 DSH 的浏览器插件是预构建的 `lib/client.js`，使用 `window.__ModuleLoader__.load({ id, factory })` 协议；本仓库直接提供该产物，无构建步骤。
+
+## 测试
+
+```bash
+npm test
+```
+
+使用 Node 内置测试运行器（无第三方依赖）：覆盖 Host 配置归一化与 `webserver/index-inject` 注入，以及 Client 对 Markdown 预览定义的默认/自定义后缀、晚注册、幂等与订阅释放。
 
 ## 已知限制
 

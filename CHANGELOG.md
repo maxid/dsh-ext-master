@@ -2,6 +2,34 @@
 
 本仓库的 tag 与 [DeepSeek Harness 官方版本](https://github.com/deepseek-ai/deepseek-harness/releases)一一对应，命名沿用官方的 `dsh-v<版本>`。一个 tag 表示"该插件状态已在这个 DSH 版本上验证"。
 
+## dsh-v0.4.0-rc.1 — 2026-12-28
+
+适配 DSH `0.4.0-rc.1`（当前最新 / 当前桌面版），旧 tag 保留用于旧 DSH。
+
+### 变更
+
+- `engines.dsh` 由 `^0.3.0-rc.4` 调整为 `^0.4.0-rc.1`：接受 0.4.0-rc.1 及其后的 0.4.x；0.3.x 继续使用 `dsh-v0.3.0-rc.4`，0.2.x 继续使用 `dsh-v0.2.1-rc.5`。
+- 版本 `0.2.2` → `0.2.3`。
+- 运行时 Host/Client 代码无需改动：核对 0.4 源码确认 `webserver/index-inject` 仍以行表派发且 `global` 行仍受支持（事件新增 peer 参数不影响旧监听器），`DocumentPreviewRegistry` 仍暴露 `getSnapshot()`/`subscribe()`/`register()`，Markdown 预览定义 id 与可变的 `extensions` 数组未变。
+- 新增 `npm test` 自动化测试：覆盖 Host 默认/自定义配置归一化与 index 全局注入；Client 默认后缀、自定义后缀、晚注册、幂等与订阅释放。
+- README 更新版本对应表、`engines.dsh` 说明与安装命令。
+
+### 升级指南核对（0.3.0-rc.4 → 0.4.0-rc.1）
+
+- `v0.4.0-alpha.1/new-file-preview-removal`：`newFilePreview` 不再选择代码预览，仅影响代码预览设置与 profile 配置；本插件不读写该字段。
+- `v0.4.0-alpha.1/workspace-environment`、`workspace-client-environments` 等 workspace 变更：本插件不读取 workspace 数据或 workspace Remote。
+- `v0.4.0-alpha.2/agent-loop-create`、`cordis-std-timer`、`session-search-*`、`workspace-files`、CUA/Forge/PTC 等：均不在本插件 Host/Client 使用面内。
+- `v0.4.0-alpha.3/llm-type-map-declarations`：本插件无 LLM 类型声明。
+- `dsh.client.inject` 依赖的 `@deepseek-ai/dsh-client-ui-sidebar-documentpreview` 在 0.4 中仍存在，`documentPreviews` 服务仍由该包提供。
+
+### 验证
+
+- `npm test`：6 项全部通过（Host 默认注入、配置归一化、无效配置回退；Client 默认后缀、晚注册/自定义后缀/订阅释放、尾段 id 匹配）。
+- **DSH 0.4.0-rc.1**：隔离 `DSH_HOME=/tmp/dsh-ext04-home`，以 `link:` 方式装入本仓库并启动 Web（端口 56795，未使用真实 profile）：
+  - `dsh plugin --profile web add link:...` 安装成功（`dsh-ext-master 0.2.3`）；`--dump-config` 中 bundle 行带默认配置 `previews.markdown: [mdc]`；启动日志无跳过/报错。
+  - 带启动 token 的页面 index 含 `globalThis["__DSH_DOCUMENT_PREVIEW_EXTENSIONS__"] = {"markdown":["mdc"]}`，客户端 bundle 包含 `dsh-ext-master/client.js` 且返回 200。
+  - 无头 Chrome 中观测到插件向已注册的 Markdown 预览定义 `["md","markdown"]` 追加 `"mdc"`（得到 `["md","markdown","mdc"]`）；无页面错误或 console error。
+
 ## dsh-v0.3.0-rc.4 — 2026-12-18
 
 适配 DSH `0.3.0-rc.4`（当前最新 / 当前桌面版），同时保留 0.2.x 的旧 tag。
